@@ -13,15 +13,6 @@ class LocalServer(private val appContext: Context) : NanoHTTPD(8000) {
         val params = session.parameters   // <-- Query parameters map
         val uri = session.uri
 
-
-        val requestToken : String = params["request_token"]?.firstOrNull().toString()
-
-        if(requestToken != "null") {
-            Log.d("swaran", "requestToken: $requestToken")
-            Prefs.saveRequestToken(appContext, requestToken)
-        }
-
-
         return when (uri) {
 
             "/" -> {

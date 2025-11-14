@@ -1,6 +1,7 @@
 package com.example.niftynightshift
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.ViewGroup
@@ -35,6 +36,7 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+import kotlin.collections.firstOrNull
 
 class MainActivity : ComponentActivity() {
     val kiteSdk = KiteConnect("h01delcw7uj1uw7w")
@@ -43,6 +45,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        val accessToken = Prefs.getAccessToken(context = this)
+
+        Log.d("swaran", "accessToken : "+accessToken)
+
+        if(accessToken != null && accessToken.isNotEmpty()){
+            val intent = Intent(this, NextActivity::class.java)
+            startActivity(intent)
+        }
+
 
         server = LocalServer(application)
         server.start()
@@ -69,7 +81,7 @@ class MainActivity : ComponentActivity() {
 //                   val res = retrofit.getUserById()
 //                    Log.d("swaran", "Parsed data: $res")
 //                    apiService.getUserById(10)
-                    createCession()
+//                    createCession()
                 }
             }
 
@@ -83,34 +95,6 @@ class MainActivity : ComponentActivity() {
 //                    )
 //                }
             }
-        }
-    }
-
-    private fun createCession() {
-        try {
-//            val userModel = kiteSdk.generateSession("94L83cFc2XRpRTeESR3gbixcMLbCZ6aS", "ch7wkg28brqwwu46hwf0btp9miabbkf7")
-
-            val accessToken = Prefs.getRequestToken(this).toString()
-
-            Log.d("Swaran", "accessToken : "+accessToken)
-
-            kiteSdk.setAccessToken(accessToken)
-
-            // Set request token and public token which are obtained from login process.
-//            kiteSdk.setPublicToken(userModel.publicToken);
-
-
-            // Set session expiry callback.
-            kiteSdk.setSessionExpiryHook { println("session expired") }
-            val profile: Profile = kiteSdk.getProfile()
-            Log.d("swaran", "User ID: " + profile.userName)
-
-//            val margins = kiteSdk.getMargins("equity")
-//            Log.d("swaran", "cash " + margins.available.cash)
-//            Log.d("swaran", "debits " + margins.utilised.debits)
-
-        } catch (e : KiteException) {
-            Log.e("swaran", "Invalid or expired token: " + e.message)
         }
     }
 }
@@ -151,16 +135,25 @@ fun MyWebView(url: String) {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            webViewClient = object : WebViewClient() {
+            webViewClient =
+                object :
+                WebViewClient()
+                {
                 override fun shouldOverrideUrlLoading(view: WebView?, url: String): Boolean {
+
+                    Log.d("swaran", "url: $url")
                     if (url.contains("status=success")) {
-//                        val intent = Intent(context, NextActivity::class.java)
-//                        context.startActivity(intent)
+                        val requestToken = Uri.parse(url).getQueryParameter("request_token")
+                        Log.d("swaran", "Request Token = $requestToken")
+
+                        val intent = Intent(context, NextActivity::class.java)
+                        intent.putExtra(Prefs.KEY_REQUEST_TOKEN, requestToken)
+                        context.startActivity(intent)
                         return true
                     }
                     return false
                 }
-            }// Handle page loading within the WebView
+            }
             settings.javaScriptEnabled = true // Enable JavaScript if needed
             loadUrl(url)
         }

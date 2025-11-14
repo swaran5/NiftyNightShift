@@ -3,16 +3,28 @@ package com.example.niftynightshift
 import android.content.Context
 
 object Prefs {
-    private const val PREF_NAME = "my_prefs"
-    private const val KEY_REQUEST_TOKEN = "request_token"
+    const val PREF_NAME = "my_prefs"
+    const val KEY_PUBLIC_TOKEN = "public_token"
+    const val KEY_ACCESS_TOKEN = "access_token"
+    const val KEY_REQUEST_TOKEN = "request_token"
 
-    fun saveRequestToken(context: Context, token: String) {
+    fun saveAccessToken(context: Context, token: String) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_REQUEST_TOKEN, token).apply()
+        prefs.edit().putString(KEY_ACCESS_TOKEN, token).apply()
     }
 
-    fun getRequestToken(context: Context): String? {
+    fun getAccessToken(context: Context): String? {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_REQUEST_TOKEN, null)
+        return prefs.getString(KEY_ACCESS_TOKEN, null)
+    }
+
+    fun savePublicToken(context: Context, token: String) {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_PUBLIC_TOKEN, token).apply()
+    }
+
+    fun getPublicToken(context: Context): String? {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_PUBLIC_TOKEN, null)
     }
 }
